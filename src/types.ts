@@ -15,7 +15,8 @@ export type ModuleRoute =
   | "videos"
   | "borne-sim"
   | "house-game"
-  | "fault-game";
+  | "fault-game"
+  | "field-visit";
 
 export interface GameProgressMap {
   houseLevels: Record<number, { completed: boolean; stars: number; score: number; completedAt: string }>;
@@ -179,4 +180,30 @@ export interface LearningProgressMap {
     xpEarned: number;
     completedAt: string;
   };
+}
+
+export interface FieldVisitPhoto {
+  id: string;
+  dataUrl: string;
+  tag: "QDC" | "Tomada" | "Chuveiro" | "Interruptor" | "Fiação/Caixa";
+  note: string;
+  createdAt: string;
+}
+
+export interface FieldVisitRecord {
+  id: string;
+  clientName: string;
+  clientPhone: string;
+  clientAddress: string;
+  supplyType: "127v_mono" | "127_220v_bi" | "220_380v_tri";
+  complaint: string;
+  complaintNotes: string;
+  room: string;
+  points: import("./lib/fieldAnalysis").MeasurementPointInput[];
+  photos: FieldVisitPhoto[];
+  overallSeverity: "pendente" | "ok" | "atencao" | "critico";
+  rootCauses: string[];
+  recommendedActions: string[];
+  safetyAlerts: string[];
+  createdAt: string;
 }

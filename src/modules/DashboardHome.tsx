@@ -20,6 +20,7 @@ import {
   Gamepad2,
   SearchCode,
   Cable,
+  ClipboardCheck,
 } from "lucide-react";
 import { SCHOOL_MODULES } from "../data/schoolData";
 import { SafetyBanner } from "../components/SafetyBanner";
@@ -41,6 +42,13 @@ const FEATURED_NEW: {
   desc: string;
   icon: React.FC<{ className?: string }>;
 }[] = [
+  {
+    route: "field-visit",
+    badge: "NOVO • VOZ + FOTOS + LAUDO",
+    title: "Modo Visita ao Cliente",
+    desc: "Grave o relato por voz, saiba o que falar, meça cada ponto com desenho das pontas do multímetro e gere laudo/orçamento.",
+    icon: ClipboardCheck,
+  },
   {
     route: "borne-sim",
     badge: "HIPER-REALISTA • 4 OBRAS",
@@ -123,10 +131,10 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
             </p>
             <div className="flex flex-wrap gap-2.5 pt-1">
               <button
-                onClick={() => onNavigate("panel")}
+                onClick={() => onNavigate("field-visit")}
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-black font-extrabold text-xs sm:text-sm transition cursor-pointer"
               >
-                Montar Quadro QDC <ArrowRight className="w-4 h-4" />
+                Iniciar Visita ao Cliente <ArrowRight className="w-4 h-4" />
               </button>
               <button
                 onClick={() => onNavigate("school")}

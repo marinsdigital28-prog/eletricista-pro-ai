@@ -21,6 +21,7 @@ import {
   Gamepad2,
   SearchCode,
   Cable,
+  ClipboardCheck,
 } from "lucide-react";
 import { DashboardHome } from "./modules/DashboardHome";
 import { SchoolModule } from "./modules/SchoolModule";
@@ -39,6 +40,8 @@ import { CourseVideoModule } from "./modules/CourseVideoModule";
 import { BorneSimulatorModule } from "./modules/BorneSimulatorModule";
 import { HouseGameModule } from "./modules/HouseGameModule";
 import { FaultGameModule } from "./modules/FaultGameModule";
+import { FieldVisitModule } from "./modules/FieldVisitModule";
+import { AiCopilotWidget } from "./components/AiCopilotWidget";
 import { AuthModal } from "./components/AuthModal";
 import {
   loadClients,
@@ -69,6 +72,7 @@ interface BeforeInstallPromptEvent extends Event {
 
 const NAV_ITEMS: { id: ModuleRoute; label: string; shortLabel: string; icon: React.FC<{ className?: string }> }[] = [
   { id: "home", label: "Início", shortLabel: "Início", icon: Home },
+  { id: "field-visit", label: "Modo Visita (Cliente)", shortLabel: "Visita", icon: ClipboardCheck },
   { id: "borne-sim", label: "Borne a Borne", shortLabel: "Bornes", icon: Cable },
   { id: "videos", label: "Curso em Vídeo", shortLabel: "Curso", icon: PlayCircle },
   { id: "house-game", label: "Jogo: Casa Toda", shortLabel: "Casa", icon: Gamepad2 },
@@ -329,6 +333,15 @@ export default function App() {
           {route === "borne-sim" && <BorneSimulatorModule />}
           {route === "house-game" && <HouseGameModule />}
           {route === "fault-game" && <FaultGameModule />}
+          {route === "field-visit" && (
+            <FieldVisitModule
+              onSendToQuote={(title, items) => {
+                setDraftImport({ title, items });
+                navigate("quotes");
+              }}
+              onCreateServiceOrder={handleConvertToServiceOrder}
+            />
+          )}
           {route === "services" && (
             <ServicesModule
               clients={clients}
@@ -343,7 +356,7 @@ export default function App() {
 
       {/* Mobile Bottom Navigation */}
       <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#0F1218]/95 backdrop-blur-md border-t border-zinc-800 px-2 py-1.5 grid grid-cols-5 gap-1 no-print">
-        {(["home", "borne-sim", "videos", "house-game", "fault-game"] as ModuleRoute[]).map((id) => {
+        {(["home", "field-visit", "borne-sim", "videos", "house-game"] as ModuleRoute[]).map((id) => {
           const item = NAV_ITEMS.find((n) => n.id === id)!;
           const Icon = item.icon;
           const active = route === id;
@@ -361,6 +374,8 @@ export default function App() {
           );
         })}
       </nav>
+
+      <AiCopilotWidget currentView={route} />
 
       <AuthModal
         open={authModalOpen}

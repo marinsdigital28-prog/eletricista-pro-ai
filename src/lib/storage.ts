@@ -334,3 +334,46 @@ export async function saveFaultCaseResult(
   }
   return updated;
 }
+
+const FIELD_VISITS_KEY = "epa_field_visits_v1";
+
+export function loadFieldVisits(): import("../types").FieldVisitRecord[] {
+  return readLocal<import("../types").FieldVisitRecord[]>(FIELD_VISITS_KEY, []);
+}
+
+export async function saveFieldVisit(
+  visit: import("../types").FieldVisitRecord
+): Promise<import("../types").FieldVisitRecord[]> {
+  const current = loadFieldVisits();
+  const filtered = current.filter((v) => v.id !== visit.id);
+  const next = [visit, ...filtered].slice(0, 25);
+  writeLocal(FIELD_VISITS_KEY, next);
+
+  if (supabase) {
+    try {
+      const { data } = await supabase.auth.getUser();
+      if (data.user) {
+        await supabase.from("diagnostic_sessions").insert({
+          user_id: data.user.id,
+          symptom: `[VISITA] ${visit.clientName || "Cliente"} — ${visit.complaint}`,
+          answers: {
+            clientName: visit.clientName,
+            clientPhone: visit.clientPhone,
+            clientAddress: visit.clientAddress,
+            supplyType: visit.supplyType,
+            room: visit.room,
+            complaintNotes: visit.complaintNotes,
+            photosCount: visit.photos.length,
+          },
+          measurements: visit.points,
+          probable_causes: visit.rootCauses,
+          safety_alerts: visit.safetyAlerts,
+          status: visit.overallSeverity,
+        });
+      }
+    } catch {
+      // keep local copy if offline
+    }
+  }
+  return next;
+}
