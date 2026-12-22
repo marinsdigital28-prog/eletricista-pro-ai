@@ -16,6 +16,9 @@ import {
   Award,
   ArrowRight,
   Download,
+  PlayCircle,
+  Gamepad2,
+  SearchCode,
 } from "lucide-react";
 import { SCHOOL_MODULES } from "../data/schoolData";
 import { SafetyBanner } from "../components/SafetyBanner";
@@ -29,6 +32,36 @@ interface DashboardHomeProps {
   canInstallPwa: boolean;
   onInstallPwa: () => void;
 }
+
+const FEATURED_NEW: {
+  route: ModuleRoute;
+  badge: string;
+  title: string;
+  desc: string;
+  icon: React.FC<{ className?: string }>;
+}[] = [
+  {
+    route: "house-game",
+    badge: "JOGO 1 • 3 NÍVEIS",
+    title: "Instalação da Casa Toda",
+    desc: "Monte o QDC, passe cabos na planta, ligue interruptores e energize a casa inteira com física real!",
+    icon: Gamepad2,
+  },
+  {
+    route: "fault-game",
+    badge: "JOGO 2 • 6 CHAMADOS",
+    title: "Caça-Defeitos em Campo",
+    desc: "Use Multímetro (V~/Ω/🔊), Detector e Alicate Amperímetro respeitando a NR-10 para achar defeitos reais.",
+    icon: SearchCode,
+  },
+  {
+    route: "videos",
+    badge: "15 VÍDEOS VERIFICADOS",
+    title: "Videoteca Técnica",
+    desc: "Aulas práticas em vídeo (QDC, DR/DPS, Three-Way, Chuveiro, Multímetro, NR-10) + salve seus vídeos.",
+    icon: PlayCircle,
+  },
+];
 
 const HOME_CARDS: {
   route: ModuleRoute;
@@ -122,6 +155,39 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
               <p className="text-sm font-extrabold text-emerald-400 font-mono">{ordersCount}</p>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Destaque: Jogos Interativos & Videoteca */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-bold text-yellow-400 uppercase tracking-wider">⚡ Jogos Práticos & Videoteca Técnica</h2>
+          <span className="text-xs text-zinc-400">Novidades em destaque</span>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          {FEATURED_NEW.map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.route}
+                onClick={() => onNavigate(item.route)}
+                className="group p-5 rounded-2xl bg-gradient-to-br from-[#181D27] to-[#11151C] border border-yellow-400/40 hover:border-yellow-400 text-left transition flex flex-col justify-between gap-3 cursor-pointer shadow-lg shadow-black/30"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="w-11 h-11 rounded-xl bg-yellow-400 text-black flex items-center justify-center group-hover:scale-105 transition">
+                    <Icon className="w-6 h-6" />
+                  </div>
+                  <span className="px-2.5 py-1 rounded-full bg-yellow-400/15 text-yellow-300 text-[10px] font-extrabold tracking-wider">
+                    {item.badge}
+                  </span>
+                </div>
+                <div>
+                  <h3 className="text-base font-extrabold text-white group-hover:text-yellow-300 transition">{item.title}</h3>
+                  <p className="text-xs text-zinc-400 mt-1 leading-relaxed">{item.desc}</p>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
 

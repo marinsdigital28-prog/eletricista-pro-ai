@@ -17,6 +17,9 @@ import {
   Menu,
   X,
   Cloud,
+  PlayCircle,
+  Gamepad2,
+  SearchCode,
 } from "lucide-react";
 import { DashboardHome } from "./modules/DashboardHome";
 import { SchoolModule } from "./modules/SchoolModule";
@@ -31,6 +34,9 @@ import { FloorPlanModule } from "./modules/FloorPlanModule";
 import { NormsModule } from "./modules/NormsModule";
 import { ProfessorModule } from "./modules/ProfessorModule";
 import { ServicesModule } from "./modules/ServicesModule";
+import { VideosModule } from "./modules/VideosModule";
+import { HouseGameModule } from "./modules/HouseGameModule";
+import { FaultGameModule } from "./modules/FaultGameModule";
 import { AuthModal } from "./components/AuthModal";
 import {
   loadClients,
@@ -61,6 +67,9 @@ interface BeforeInstallPromptEvent extends Event {
 
 const NAV_ITEMS: { id: ModuleRoute; label: string; shortLabel: string; icon: React.FC<{ className?: string }> }[] = [
   { id: "home", label: "Início", shortLabel: "Início", icon: Home },
+  { id: "house-game", label: "Jogo: Casa Toda", shortLabel: "Casa", icon: Gamepad2 },
+  { id: "fault-game", label: "Jogo: Caça-Defeitos", shortLabel: "Defeitos", icon: SearchCode },
+  { id: "videos", label: "Videoteca Técnica", shortLabel: "Vídeos", icon: PlayCircle },
   { id: "school", label: "Escola de Elétrica", shortLabel: "Escola", icon: GraduationCap },
   { id: "panel", label: "Montar Quadro (QDC)", shortLabel: "Quadro", icon: Cpu },
   { id: "calculators", label: "Fios e Disjuntores", shortLabel: "Cálculos", icon: Calculator },
@@ -303,6 +312,9 @@ export default function App() {
           {route === "floorplan" && <FloorPlanModule onSendToQuote={handleSendPanelMaterialsToQuote} />}
           {route === "norms" && <NormsModule />}
           {route === "professor" && <ProfessorModule />}
+          {route === "videos" && <VideosModule />}
+          {route === "house-game" && <HouseGameModule />}
+          {route === "fault-game" && <FaultGameModule />}
           {route === "services" && (
             <ServicesModule
               clients={clients}
@@ -317,7 +329,7 @@ export default function App() {
 
       {/* Mobile Bottom Navigation */}
       <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#0F1218]/95 backdrop-blur-md border-t border-zinc-800 px-2 py-1.5 grid grid-cols-5 gap-1 no-print">
-        {(["home", "panel", "calculators", "diagnostic", "quotes"] as ModuleRoute[]).map((id) => {
+        {(["home", "house-game", "fault-game", "videos", "panel"] as ModuleRoute[]).map((id) => {
           const item = NAV_ITEMS.find((n) => n.id === id)!;
           const Icon = item.icon;
           const active = route === id;

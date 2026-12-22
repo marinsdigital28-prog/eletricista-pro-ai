@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { GraduationCap, CheckCircle2, BookOpen, Award, ArrowLeft, HelpCircle, Wrench } from "lucide-react";
 import { SCHOOL_MODULES, type SchoolLesson } from "../data/schoolData";
+import { VERIFIED_VIDEOS } from "../data/videosData";
 import { TechnicalLessonDiagram } from "../components/TechnicalDiagrams";
 import { SafetyBanner } from "../components/SafetyBanner";
 import type { LearningProgressMap } from "../types";
@@ -63,6 +64,30 @@ export const SchoolModule: React.FC<SchoolModuleProps> = ({ progress, onComplete
           <h2 className="text-sm font-bold text-yellow-400 uppercase">2. Desenho Técnico Ilustrativo</h2>
           <TechnicalLessonDiagram type={lesson.diagramType} />
         </div>
+
+        {/* Vídeo Prático da Aula */}
+        {(() => {
+          const lessonVideo = VERIFIED_VIDEOS.find((v) => v.lessonIds?.includes(lesson.id));
+          if (!lessonVideo) return null;
+          return (
+            <div className="rounded-2xl bg-[#14181F] border border-zinc-800 p-4 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-sm font-bold text-yellow-400 uppercase">Vídeo Prático Recomendado</h2>
+                <span className="text-xs text-zinc-400">{lessonVideo.channel}</span>
+              </div>
+              <div className="aspect-video rounded-xl overflow-hidden bg-black border border-zinc-800">
+                <iframe
+                  src={`https://www.youtube-nocookie.com/embed/${lessonVideo.youtubeId}?rel=0`}
+                  title={lessonVideo.title}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  className="w-full h-full border-0"
+                />
+              </div>
+              <p className="text-xs text-zinc-300 font-medium">{lessonVideo.title}</p>
+            </div>
+          );
+        })()}
 
         {/* 3 & 4. Exemplo Real e Quando Utilizar */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

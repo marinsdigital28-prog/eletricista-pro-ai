@@ -170,3 +170,137 @@ export function saveDiagnosticEntry(entry: SavedDiagnosticEntry): SavedDiagnosti
   writeLocal(KEYS.diagnostics, next);
   return next;
 }
+
+
+const EXTRA_KEYS = {
+  watchedVideos: "epa_watched_videos_v1",
+  customVideos: "epa_custom_videos_v1",
+  gameProgress: "epa_game_progress_v1",
+};
+
+export function loadWatchedVideos(): Record<string, boolean> {
+  return readLocal<Record<string, boolean>>(EXTRA_KEYS.watchedVideos, {});
+}
+
+export async function toggleWatchedVideo(youtubeId: string): Promise<Record<string, boolean>> {
+  const current = loadWatchedVideos();
+  const nextVal = !current[youtubeId];
+  const updated = { ...current, [youtubeId]: nextVal };
+  writeLocal(EXTRA_KEYS.watchedVideos, updated);
+
+  if (supabase && nextVal) {
+    const { data } = await supabase.auth.getUser();
+    if (data.user) {
+      await supabase.from("learning_progress").upsert(
+        {
+          user_id: data.user.id,
+          module_id: "videoteca",
+          lesson_id: `video:${youtubeId}`,
+          completed: true,
+          quiz_score: 100,
+          xp_earned: 60,
+          completed_at: new Date().toISOString(),
+        },
+        { onConflict: "user_id,lesson_id" }
+      );
+    }
+  }
+  return updated;
+}
+
+export function loadCustomVideos(): import("../types").CustomVideoItem[] {
+  return readLocal<import("../types").CustomVideoItem[]>(EXTRA_KEYS.customVideos, []);
+}
+
+export function saveCustomVideos(items: import("../types").CustomVideoItem[]): void {
+  writeLocal(EXTRA_KEYS.customVideos, items);
+}
+
+export function loadGameProgress(): import("../types").GameProgressMap {
+  return readLocal<import("../types").GameProgressMap>(EXTRA_KEYS.gameProgress, {
+    houseLevels: {},
+    faultCases: {},
+  });
+}
+
+export async function saveHouseLevelResult(
+  level: number,
+  stars: number,
+  score: number
+): Promise<import("../types").GameProgressMap> {
+  const current = loadGameProgress();
+  const prev = current.houseLevels[level];
+  const updated: import("../types").GameProgressMap = {
+    ...current,
+    houseLevels: {
+      ...current.houseLevels,
+      [level]: {
+        completed: true,
+        stars: Math.max(prev?.stars ?? 0, stars),
+        score: Math.max(prev?.score ?? 0, score),
+        completedAt: new Date().toISOString(),
+      },
+    },
+  };
+  writeLocal(EXTRA_KEYS.gameProgress, updated);
+
+  if (supabase) {
+    const { data } = await supabase.auth.getUser();
+    if (data.user) {
+      await supabase.from("learning_progress").upsert(
+        {
+          user_id: data.user.id,
+          module_id: "house-game",
+          lesson_id: `house-game:level-${level}`,
+          completed: true,
+          quiz_score: score,
+          xp_earned: stars * 100,
+          completed_at: new Date().toISOString(),
+        },
+        { onConflict: "user_id,lesson_id" }
+      );
+    }
+  }
+  return updated;
+}
+
+export async function saveFaultCaseResult(
+  caseId: string,
+  stars: number,
+  safetyScore: number
+): Promise<import("../types").GameProgressMap> {
+  const current = loadGameProgress();
+  const prev = current.faultCases[caseId];
+  const updated: import("../types").GameProgressMap = {
+    ...current,
+    faultCases: {
+      ...current.faultCases,
+      [caseId]: {
+        completed: true,
+        stars: Math.max(prev?.stars ?? 0, stars),
+        safetyScore: Math.max(prev?.safetyScore ?? 0, safetyScore),
+        completedAt: new Date().toISOString(),
+      },
+    },
+  };
+  writeLocal(EXTRA_KEYS.gameProgress, updated);
+
+  if (supabase) {
+    const { data } = await supabase.auth.getUser();
+    if (data.user) {
+      await supabase.from("learning_progress").upsert(
+        {
+          user_id: data.user.id,
+          module_id: "fault-game",
+          lesson_id: `fault-game:${caseId}`,
+          completed: true,
+          quiz_score: safetyScore,
+          xp_earned: stars * 80,
+          completed_at: new Date().toISOString(),
+        },
+        { onConflict: "user_id,lesson_id" }
+      );
+    }
+  }
+  return updated;
+}
