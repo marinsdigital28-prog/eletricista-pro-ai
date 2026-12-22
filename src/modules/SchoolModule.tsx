@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import { GraduationCap, CheckCircle2, BookOpen, Award, ArrowLeft, HelpCircle, Wrench } from "lucide-react";
+import { GraduationCap, CheckCircle2, BookOpen, Award, ArrowLeft, HelpCircle, Wrench, PlayCircle, Sparkles } from "lucide-react";
 import { SCHOOL_MODULES, type SchoolLesson } from "../data/schoolData";
-import { VERIFIED_VIDEOS } from "../data/videosData";
+import { ORIGINAL_COURSE_VIDEOS } from "../data/courseVideosData";
 import { TechnicalLessonDiagram } from "../components/TechnicalDiagrams";
 import { SafetyBanner } from "../components/SafetyBanner";
 import type { LearningProgressMap } from "../types";
@@ -9,9 +9,10 @@ import type { LearningProgressMap } from "../types";
 interface SchoolModuleProps {
   progress: LearningProgressMap;
   onCompleteLesson: (moduleId: string, lessonId: string, quizScore: number, xp: number) => void;
+  onOpenCourseVideo?: (videoId: string) => void;
 }
 
-export const SchoolModule: React.FC<SchoolModuleProps> = ({ progress, onCompleteLesson }) => {
+export const SchoolModule: React.FC<SchoolModuleProps> = ({ progress, onCompleteLesson, onOpenCourseVideo }) => {
   const [activeLesson, setActiveLesson] = useState<{ moduleId: string; moduleTitle: string; lesson: SchoolLesson } | null>(null);
   const [selectedQuizOption, setSelectedQuizOption] = useState<number | null>(null);
   const [selectedExerciseIdx, setSelectedExerciseIdx] = useState<number | null>(null);
@@ -67,24 +68,23 @@ export const SchoolModule: React.FC<SchoolModuleProps> = ({ progress, onComplete
 
         {/* Vídeo Prático da Aula */}
         {(() => {
-          const lessonVideo = VERIFIED_VIDEOS.find((v) => v.lessonIds?.includes(lesson.id));
+          const lessonVideo = ORIGINAL_COURSE_VIDEOS.find((v) => v.lessonIds.includes(lesson.id));
           if (!lessonVideo) return null;
           return (
-            <div className="rounded-2xl bg-[#14181F] border border-zinc-800 p-4 space-y-2.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-sm font-bold text-yellow-400 uppercase">Vídeo Prático Recomendado</h2>
-                <span className="text-xs text-zinc-400">{lessonVideo.channel}</span>
+            <div className="rounded-2xl bg-gradient-to-r from-[#14181F] via-[#171C26] to-[#14181F] border border-yellow-400/35 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <div className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-yellow-400">
+                  <Sparkles className="w-3.5 h-3.5" /> Vídeo-Aula 100% Autoral • {lessonVideo.number}
+                </div>
+                <h2 className="text-sm sm:text-base font-extrabold text-white">{lessonVideo.title}</h2>
+                <p className="text-xs text-zinc-400">{lessonVideo.subtitle}</p>
               </div>
-              <div className="aspect-video rounded-xl overflow-hidden bg-black border border-zinc-800">
-                <iframe
-                  src={`https://www.youtube-nocookie.com/embed/${lessonVideo.youtubeId}?rel=0`}
-                  title={lessonVideo.title}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                  className="w-full h-full border-0"
-                />
-              </div>
-              <p className="text-xs text-zinc-300 font-medium">{lessonVideo.title}</p>
+              <button
+                onClick={() => onOpenCourseVideo?.(lessonVideo.id)}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-black text-xs font-extrabold shrink-0 cursor-pointer transition"
+              >
+                <PlayCircle className="w-4 h-4" /> Assistir Vídeo-Aula Autoral
+              </button>
             </div>
           );
         })()}

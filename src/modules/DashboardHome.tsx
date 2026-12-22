@@ -19,6 +19,7 @@ import {
   PlayCircle,
   Gamepad2,
   SearchCode,
+  Cable,
 } from "lucide-react";
 import { SCHOOL_MODULES } from "../data/schoolData";
 import { SafetyBanner } from "../components/SafetyBanner";
@@ -41,6 +42,20 @@ const FEATURED_NEW: {
   icon: React.FC<{ className?: string }>;
 }[] = [
   {
+    route: "borne-sim",
+    badge: "HIPER-REALISTA • 4 OBRAS",
+    title: "Simulador Borne a Borne",
+    desc: "Bancada animada com mãos e ferramentas reais: tomada, interruptor, guia passa-fio no eletroduto e QDC completo!",
+    icon: Cable,
+  },
+  {
+    route: "videos",
+    badge: "100% AUTORAL • 8 AULAS",
+    title: "Curso em Vídeo com Voz PT-BR",
+    desc: "Player cinematográfico animado com narração em português, legendas, capítulos e funcionamento offline.",
+    icon: PlayCircle,
+  },
+  {
     route: "house-game",
     badge: "JOGO 1 • 3 NÍVEIS",
     title: "Instalação da Casa Toda",
@@ -53,13 +68,6 @@ const FEATURED_NEW: {
     title: "Caça-Defeitos em Campo",
     desc: "Use Multímetro (V~/Ω/🔊), Detector e Alicate Amperímetro respeitando a NR-10 para achar defeitos reais.",
     icon: SearchCode,
-  },
-  {
-    route: "videos",
-    badge: "15 VÍDEOS VERIFICADOS",
-    title: "Videoteca Técnica",
-    desc: "Aulas práticas em vídeo (QDC, DR/DPS, Three-Way, Chuveiro, Multímetro, NR-10) + salve seus vídeos.",
-    icon: PlayCircle,
   },
 ];
 
@@ -164,7 +172,7 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
           <h2 className="text-sm font-bold text-yellow-400 uppercase tracking-wider">⚡ Jogos Práticos & Videoteca Técnica</h2>
           <span className="text-xs text-zinc-400">Novidades em destaque</span>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           {FEATURED_NEW.map((item) => {
             const Icon = item.icon;
             return (

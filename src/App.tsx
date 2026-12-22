@@ -20,6 +20,7 @@ import {
   PlayCircle,
   Gamepad2,
   SearchCode,
+  Cable,
 } from "lucide-react";
 import { DashboardHome } from "./modules/DashboardHome";
 import { SchoolModule } from "./modules/SchoolModule";
@@ -34,7 +35,8 @@ import { FloorPlanModule } from "./modules/FloorPlanModule";
 import { NormsModule } from "./modules/NormsModule";
 import { ProfessorModule } from "./modules/ProfessorModule";
 import { ServicesModule } from "./modules/ServicesModule";
-import { VideosModule } from "./modules/VideosModule";
+import { CourseVideoModule } from "./modules/CourseVideoModule";
+import { BorneSimulatorModule } from "./modules/BorneSimulatorModule";
 import { HouseGameModule } from "./modules/HouseGameModule";
 import { FaultGameModule } from "./modules/FaultGameModule";
 import { AuthModal } from "./components/AuthModal";
@@ -67,9 +69,10 @@ interface BeforeInstallPromptEvent extends Event {
 
 const NAV_ITEMS: { id: ModuleRoute; label: string; shortLabel: string; icon: React.FC<{ className?: string }> }[] = [
   { id: "home", label: "Início", shortLabel: "Início", icon: Home },
+  { id: "borne-sim", label: "Borne a Borne", shortLabel: "Bornes", icon: Cable },
+  { id: "videos", label: "Curso em Vídeo", shortLabel: "Curso", icon: PlayCircle },
   { id: "house-game", label: "Jogo: Casa Toda", shortLabel: "Casa", icon: Gamepad2 },
   { id: "fault-game", label: "Jogo: Caça-Defeitos", shortLabel: "Defeitos", icon: SearchCode },
-  { id: "videos", label: "Videoteca Técnica", shortLabel: "Vídeos", icon: PlayCircle },
   { id: "school", label: "Escola de Elétrica", shortLabel: "Escola", icon: GraduationCap },
   { id: "panel", label: "Montar Quadro (QDC)", shortLabel: "Quadro", icon: Cpu },
   { id: "calculators", label: "Fios e Disjuntores", shortLabel: "Cálculos", icon: Calculator },
@@ -86,6 +89,7 @@ const NAV_ITEMS: { id: ModuleRoute; label: string; shortLabel: string; icon: Rea
 
 export default function App() {
   const [route, setRoute] = useState<ModuleRoute>("home");
+  const [activeCourseVideoId, setActiveCourseVideoId] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [progress, setProgress] = useState<LearningProgressMap>(loadLearningProgress());
   const [quotes, setQuotes] = useState<QuoteRecord[]>(loadQuotes());
@@ -293,7 +297,16 @@ export default function App() {
               onInstallPwa={handleInstallPwa}
             />
           )}
-          {route === "school" && <SchoolModule progress={progress} onCompleteLesson={handleCompleteLesson} />}
+          {route === "school" && (
+            <SchoolModule
+              progress={progress}
+              onCompleteLesson={handleCompleteLesson}
+              onOpenCourseVideo={(videoId) => {
+                setActiveCourseVideoId(videoId);
+                navigate("videos");
+              }}
+            />
+          )}
           {route === "panel" && <PanelBuilderModule onSendToQuote={handleSendPanelMaterialsToQuote} />}
           {route === "calculators" && <CalculatorsModule />}
           {route === "diagnostic" && <DiagnosticModule />}
@@ -312,7 +325,8 @@ export default function App() {
           {route === "floorplan" && <FloorPlanModule onSendToQuote={handleSendPanelMaterialsToQuote} />}
           {route === "norms" && <NormsModule />}
           {route === "professor" && <ProfessorModule />}
-          {route === "videos" && <VideosModule />}
+          {route === "videos" && <CourseVideoModule initialVideoId={activeCourseVideoId} />}
+          {route === "borne-sim" && <BorneSimulatorModule />}
           {route === "house-game" && <HouseGameModule />}
           {route === "fault-game" && <FaultGameModule />}
           {route === "services" && (
@@ -329,7 +343,7 @@ export default function App() {
 
       {/* Mobile Bottom Navigation */}
       <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#0F1218]/95 backdrop-blur-md border-t border-zinc-800 px-2 py-1.5 grid grid-cols-5 gap-1 no-print">
-        {(["home", "house-game", "fault-game", "videos", "panel"] as ModuleRoute[]).map((id) => {
+        {(["home", "borne-sim", "videos", "house-game", "fault-game"] as ModuleRoute[]).map((id) => {
           const item = NAV_ITEMS.find((n) => n.id === id)!;
           const Icon = item.icon;
           const active = route === id;

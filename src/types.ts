@@ -13,21 +13,14 @@ export type ModuleRoute =
   | "professor"
   | "services"
   | "videos"
+  | "borne-sim"
   | "house-game"
   | "fault-game";
-
-export interface CustomVideoItem {
-  id: string;
-  youtubeId: string;
-  title: string;
-  channel: string;
-  category: string;
-  addedAt: string;
-}
 
 export interface GameProgressMap {
   houseLevels: Record<number, { completed: boolean; stars: number; score: number; completedAt: string }>;
   faultCases: Record<string, { completed: boolean; stars: number; safetyScore: number; completedAt: string }>;
+  borneCompleted?: Record<string, { completed: boolean; xp: number; completedAt: string }>;
 }
 
 export type SupplySystem = "monofasico" | "bifasico" | "trifasico";

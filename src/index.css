@@ -45,3 +45,53 @@
     display: block !important;
   }
 }
+
+
+@keyframes flowDash {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+
+@keyframes screwSpin {
+  0% { transform: rotate(0deg); }
+  50% { transform: rotate(180deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes handBob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes pulseRing {
+  0% { opacity: 0.9; transform: scale(0.95); }
+  50% { opacity: 0.35; transform: scale(1.12); }
+  100% { opacity: 0.9; transform: scale(0.95); }
+}
+
+.animate-flow {
+  stroke-dasharray: 10 8;
+  animation: flowDash 0.9s linear infinite;
+}
+
+.animate-flow-slow {
+  stroke-dasharray: 10 8;
+  animation: flowDash 1.8s linear infinite;
+}
+
+.animate-hand {
+  animation: handBob 1.8s ease-in-out infinite;
+}
+
+.animate-screw {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: screwSpin 1.4s ease-in-out infinite;
+}
+
+.animate-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulseRing 1.6s ease-in-out infinite;
+}

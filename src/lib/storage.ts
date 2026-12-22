@@ -173,20 +173,19 @@ export function saveDiagnosticEntry(entry: SavedDiagnosticEntry): SavedDiagnosti
 
 
 const EXTRA_KEYS = {
-  watchedVideos: "epa_watched_videos_v1",
-  customVideos: "epa_custom_videos_v1",
+  completedCourseVideos: "epa_course_videos_v2",
   gameProgress: "epa_game_progress_v1",
 };
 
-export function loadWatchedVideos(): Record<string, boolean> {
-  return readLocal<Record<string, boolean>>(EXTRA_KEYS.watchedVideos, {});
+export function loadCompletedCourseVideos(): Record<string, boolean> {
+  return readLocal<Record<string, boolean>>(EXTRA_KEYS.completedCourseVideos, {});
 }
 
-export async function toggleWatchedVideo(youtubeId: string): Promise<Record<string, boolean>> {
-  const current = loadWatchedVideos();
-  const nextVal = !current[youtubeId];
-  const updated = { ...current, [youtubeId]: nextVal };
-  writeLocal(EXTRA_KEYS.watchedVideos, updated);
+export async function toggleCourseVideoCompleted(courseVideoId: string): Promise<Record<string, boolean>> {
+  const current = loadCompletedCourseVideos();
+  const nextVal = !current[courseVideoId];
+  const updated = { ...current, [courseVideoId]: nextVal };
+  writeLocal(EXTRA_KEYS.completedCourseVideos, updated);
 
   if (supabase && nextVal) {
     const { data } = await supabase.auth.getUser();
@@ -194,11 +193,11 @@ export async function toggleWatchedVideo(youtubeId: string): Promise<Record<stri
       await supabase.from("learning_progress").upsert(
         {
           user_id: data.user.id,
-          module_id: "videoteca",
-          lesson_id: `video:${youtubeId}`,
+          module_id: "curso-video-autoral",
+          lesson_id: `curso-video:${courseVideoId}`,
           completed: true,
           quiz_score: 100,
-          xp_earned: 60,
+          xp_earned: 80,
           completed_at: new Date().toISOString(),
         },
         { onConflict: "user_id,lesson_id" }
@@ -208,19 +207,50 @@ export async function toggleWatchedVideo(youtubeId: string): Promise<Record<stri
   return updated;
 }
 
-export function loadCustomVideos(): import("../types").CustomVideoItem[] {
-  return readLocal<import("../types").CustomVideoItem[]>(EXTRA_KEYS.customVideos, []);
-}
-
-export function saveCustomVideos(items: import("../types").CustomVideoItem[]): void {
-  writeLocal(EXTRA_KEYS.customVideos, items);
-}
-
 export function loadGameProgress(): import("../types").GameProgressMap {
   return readLocal<import("../types").GameProgressMap>(EXTRA_KEYS.gameProgress, {
     houseLevels: {},
     faultCases: {},
+    borneCompleted: {},
   });
+}
+
+export async function saveBorneSimCompleted(
+  installationId: string,
+  xp: number
+): Promise<import("../types").GameProgressMap> {
+  const current = loadGameProgress();
+  const updated: import("../types").GameProgressMap = {
+    ...current,
+    borneCompleted: {
+      ...(current.borneCompleted ?? {}),
+      [installationId]: {
+        completed: true,
+        xp,
+        completedAt: new Date().toISOString(),
+      },
+    },
+  };
+  writeLocal(EXTRA_KEYS.gameProgress, updated);
+
+  if (supabase) {
+    const { data } = await supabase.auth.getUser();
+    if (data.user) {
+      await supabase.from("learning_progress").upsert(
+        {
+          user_id: data.user.id,
+          module_id: "borne-sim",
+          lesson_id: `borne-sim:${installationId}`,
+          completed: true,
+          quiz_score: 100,
+          xp_earned: xp,
+          completed_at: new Date().toISOString(),
+        },
+        { onConflict: "user_id,lesson_id" }
+      );
+    }
+  }
+  return updated;
 }
 
 export async function saveHouseLevelResult(
